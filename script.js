@@ -65,11 +65,11 @@ const pauseTime = 2000;
 function typeText() {
     const currentText = typingTexts[textIndex];
     const typingElement = document.getElementById('typingText');
-    
+
     if (!isDeleting) {
         typingElement.textContent = currentText.substring(0, charIndex + 1);
         charIndex++;
-        
+
         if (charIndex === currentText.length) {
             isDeleting = true;
             setTimeout(typeText, pauseTime);
@@ -78,13 +78,13 @@ function typeText() {
     } else {
         typingElement.textContent = currentText.substring(0, charIndex - 1);
         charIndex--;
-        
+
         if (charIndex === 0) {
             isDeleting = false;
             textIndex = (textIndex + 1) % typingTexts.length;
         }
     }
-    
+
     setTimeout(typeText, isDeleting ? deletingSpeed : typingSpeed);
 }
 
@@ -127,8 +127,8 @@ document.querySelectorAll('.scroll-animate').forEach(el => {
 window.addEventListener('scroll', () => {
     const nav = document.querySelector('nav');
     if (window.scrollY > 100) {
-        nav.style.background = body.classList.contains('light-mode') 
-            ? 'rgba(248, 249, 250, 0.95)' 
+        nav.style.background = body.classList.contains('light-mode')
+            ? 'rgba(248, 249, 250, 0.95)'
             : 'rgba(15, 15, 30, 0.95)';
     } else {
         nav.style.background = body.classList.contains('light-mode')
@@ -152,16 +152,26 @@ window.addEventListener('scroll', () => {
     const mouse = { x: -9999, y: -9999, active: false };
     const LINK_DIST = 165;
     const MOUSE_DIST = 220;
+    const MAX_ATTRACT_OFFSET = 34;
+    const MAX_ATTRACTED_NODES = 8;
 
     function buildNodes() {
         const count = Math.min(115, Math.max(48, Math.floor((width * height) / 13000)));
-        nodes = Array.from({ length: count }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.55,
-            vy: (Math.random() - 0.5) * 0.55,
-            r: 1.8 + Math.random() * 1.8,
-        }));
+        nodes = Array.from({ length: count }, () => {
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            return {
+                x,
+                y,
+                bx: x,
+                by: y,
+                ox: 0,
+                oy: 0,
+                vx: (Math.random() - 0.5) * 0.55,
+                vy: (Math.random() - 0.5) * 0.55,
+                r: 1.8 + Math.random() * 1.8,
+            };
+        });
     }
 
     function resize() {
@@ -201,25 +211,45 @@ window.addEventListener('scroll', () => {
             ctx.stroke();
         }
 
-        // Move nodes gently
+        // Move nodes gently with capped, elastic cursor attraction (never clumps)
         if (!prefersReducedMotion) {
-            for (const n of nodes) {
-                n.x += n.vx;
-                n.y += n.vy;
-                if (n.x < 0 || n.x > width) n.vx *= -1;
-                if (n.y < 0 || n.y > height) n.vy *= -1;
+            const attracted = new Set();
+            if (mouse.active) {
+                const nearby = [];
+                for (let i = 0; i < nodes.length; i++) {
+                    const d = Math.hypot(mouse.x - nodes[i].bx, mouse.y - nodes[i].by);
+                    if (d < MOUSE_DIST) nearby.push([d, i]);
+                }
+                nearby.sort((a, b) => a[0] - b[0]);
+                for (let k = 0; k < Math.min(MAX_ATTRACTED_NODES, nearby.length); k++) {
+                    attracted.add(nearby[k][1]);
+                }
+            }
 
-                // Soft magnetic attraction near cursor
-                if (mouse.active) {
-                    const dx = mouse.x - n.x;
-                    const dy = mouse.y - n.y;
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.bx += n.vx;
+                n.by += n.vy;
+                if (n.bx < 0 || n.bx > width) n.vx *= -1;
+                if (n.by < 0 || n.by > height) n.vy *= -1;
+
+                let targetOx = 0;
+                let targetOy = 0;
+                if (attracted.has(i)) {
+                    const dx = mouse.x - n.bx;
+                    const dy = mouse.y - n.by;
                     const d = Math.hypot(dx, dy);
-                    if (d > 24 && d < MOUSE_DIST) {
-                        const pull = (1 - d / MOUSE_DIST) * 0.018;
-                        n.x += dx * pull;
-                        n.y += dy * pull;
+                    if (d > 28) {
+                        const pullDist = Math.min(MAX_ATTRACT_OFFSET, (1 - d / MOUSE_DIST) * MAX_ATTRACT_OFFSET);
+                        targetOx = (dx / d) * pullDist;
+                        targetOy = (dy / d) * pullDist;
                     }
                 }
+                // Ease smoothly toward clamped offset (or spring back to 0)
+                n.ox += (targetOx - n.ox) * 0.08;
+                n.oy += (targetOy - n.oy) * 0.08;
+                n.x = n.bx + n.ox;
+                n.y = n.by + n.oy;
             }
         }
 
@@ -286,9 +316,9 @@ window.addEventListener('scroll', () => {
             const dy = n.y - e.clientY;
             const d = Math.hypot(dx, dy);
             if (d > 1 && d < 170) {
-                const push = ((170 - d) / 170) * 16;
-                n.x += (dx / d) * push;
-                n.y += (dy / d) * push;
+                const push = ((170 - d) / 170) * 18;
+                n.ox += (dx / d) * push;
+                n.oy += (dy / d) * push;
             }
         }
     });
