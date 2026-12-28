@@ -185,17 +185,6 @@ window.addEventListener('scroll', () => {
         ctx.clearRect(0, 0, width, height);
         const pal = palette();
 
-        // Subtle interactive cursor halo
-        if (mouse.active) {
-            const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, MOUSE_DIST);
-            g.addColorStop(0, `rgba(${pal.active}, 0.14)`);
-            g.addColorStop(1, `rgba(${pal.active}, 0)`);
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(mouse.x, mouse.y, MOUSE_DIST, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
         // Update & draw subtle click ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
