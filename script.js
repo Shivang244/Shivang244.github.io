@@ -187,8 +187,8 @@ window.addEventListener('scroll', () => {
     function palette() {
         const isLight = body.classList.contains('light-mode');
         return isLight
-            ? { dot: '79, 70, 229', line: '99, 102, 241', active: '236, 72, 153', nodeAlpha: 0.55, lineAlpha: 0.38 }
-            : { dot: '165, 180, 252', line: '129, 140, 248', active: '56, 189, 248', nodeAlpha: 0.72, lineAlpha: 0.42 };
+            ? { dot: '79, 70, 229', line: '99, 102, 241', active: '236, 72, 153', nodeAlpha: 0.34, lineAlpha: 0.22 }
+            : { dot: '165, 180, 252', line: '129, 140, 248', active: '56, 189, 248', nodeAlpha: 0.42, lineAlpha: 0.24 };
     }
 
     function step() {
