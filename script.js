@@ -150,17 +150,17 @@ window.addEventListener('scroll', () => {
     let nodes = [];
     let ripples = [];
     const mouse = { x: -9999, y: -9999, active: false };
-    const LINK_DIST = 145;
-    const MOUSE_DIST = 185;
+    const LINK_DIST = 165;
+    const MOUSE_DIST = 220;
 
     function buildNodes() {
-        const count = Math.min(95, Math.max(36, Math.floor((width * height) / 16500)));
+        const count = Math.min(115, Math.max(48, Math.floor((width * height) / 13000)));
         nodes = Array.from({ length: count }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.42,
-            vy: (Math.random() - 0.5) * 0.42,
-            r: 1.4 + Math.random() * 1.4,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            r: 1.8 + Math.random() * 1.8,
         }));
     }
 
@@ -177,27 +177,38 @@ window.addEventListener('scroll', () => {
     function palette() {
         const isLight = body.classList.contains('light-mode');
         return isLight
-            ? { dot: '79, 70, 229', line: '99, 102, 241', active: '217, 70, 239', alphaScale: 0.55 }
-            : { dot: '148, 163, 255', line: '99, 102, 241', active: '129, 140, 248', alphaScale: 0.9 };
+            ? { dot: '79, 70, 229', line: '99, 102, 241', active: '236, 72, 153', nodeAlpha: 0.55, lineAlpha: 0.38 }
+            : { dot: '165, 180, 252', line: '129, 140, 248', active: '56, 189, 248', nodeAlpha: 0.72, lineAlpha: 0.42 };
     }
 
     function step() {
         ctx.clearRect(0, 0, width, height);
         const pal = palette();
 
+        // Subtle interactive cursor halo
+        if (mouse.active) {
+            const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, MOUSE_DIST);
+            g.addColorStop(0, `rgba(${pal.active}, 0.14)`);
+            g.addColorStop(1, `rgba(${pal.active}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, MOUSE_DIST, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
         // Update & draw subtle click ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
-            rp.r += 5.5;
-            rp.alpha -= 0.018;
+            rp.r += 6;
+            rp.alpha -= 0.016;
             if (rp.alpha <= 0) {
                 ripples.splice(i, 1);
                 continue;
             }
             ctx.beginPath();
             ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(${pal.active}, ${rp.alpha * 0.45 * pal.alphaScale})`;
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = `rgba(${pal.active}, ${rp.alpha * 0.85})`;
+            ctx.lineWidth = 1.6;
             ctx.stroke();
         }
 
@@ -215,7 +226,7 @@ window.addEventListener('scroll', () => {
                     const dy = mouse.y - n.y;
                     const d = Math.hypot(dx, dy);
                     if (d > 24 && d < MOUSE_DIST) {
-                        const pull = (1 - d / MOUSE_DIST) * 0.012;
+                        const pull = (1 - d / MOUSE_DIST) * 0.018;
                         n.x += dx * pull;
                         n.y += dy * pull;
                     }
@@ -230,12 +241,12 @@ window.addEventListener('scroll', () => {
                 const b = nodes[j];
                 const d = Math.hypot(a.x - b.x, a.y - b.y);
                 if (d < LINK_DIST) {
-                    const alpha = (1 - d / LINK_DIST) * 0.22 * pal.alphaScale;
+                    const alpha = (1 - d / LINK_DIST) * pal.lineAlpha;
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.lineTo(b.x, b.y);
                     ctx.strokeStyle = `rgba(${pal.line}, ${alpha})`;
-                    ctx.lineWidth = 0.8;
+                    ctx.lineWidth = 1.0;
                     ctx.stroke();
                 }
             }
@@ -249,15 +260,15 @@ window.addEventListener('scroll', () => {
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.lineTo(mouse.x, mouse.y);
-                    ctx.strokeStyle = `rgba(${pal.active}, ${boost * 0.42 * pal.alphaScale})`;
-                    ctx.lineWidth = 1.0;
+                    ctx.strokeStyle = `rgba(${pal.active}, ${boost * 0.85})`;
+                    ctx.lineWidth = 1.3;
                     ctx.stroke();
                 }
             }
 
             ctx.beginPath();
-            ctx.arc(a.x, a.y, a.r + boost * 1.4, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${boost > 0.15 ? pal.active : pal.dot}, ${(0.28 + boost * 0.55) * pal.alphaScale})`;
+            ctx.arc(a.x, a.y, a.r + boost * 1.8, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${boost > 0.15 ? pal.active : pal.dot}, ${Math.min(1, pal.nodeAlpha + boost * 0.35)})`;
             ctx.fill();
         }
 
