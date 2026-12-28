@@ -279,7 +279,60 @@
             <a href="https://github.com/Shivang244" target="_blank" style="color:var(--primary-color);text-decoration:underline;">GitHub</a>.
         </p>
         <div class="projects-list">
-            <!-- Project 1 -->
+            <!-- Project 1: CtxOS -->
+            <div class="project-row">
+                <div class="project-image">
+                    <img src="static/ctxos.png" alt="CtxOS Studio Context Window Flamegraph Screenshot">
+                </div>
+                <div class="project-info">
+                    <h3 class="project-title">CtxOS</h3>
+                    <div class="project-tech">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">FastAPI</span>
+                        <span class="tech-badge">React</span>
+                        <span class="tech-badge">TypeScript</span>
+                        <span class="tech-badge">MCP</span>
+                        <span class="tech-badge">SQLite FTS5</span>
+                    </div>
+                    <p class="project-description">
+                        An OS-inspired context compiler and time-travel eval proxy for AI agents. Implements a 4-tier memory hierarchy
+                        (locked L1 prefix, 0/1 knapsack L2 working set, hysteresis L3 state ledger, and SHA-256 cold store with MCP demand paging),
+                        PII redaction, and a React Token Flamegraph / Pareto Studio. Achieved 100% recall on live Gemini 3.1 Flash-Lite benchmarks
+                        with 71–85% fewer input tokens and up to 87% lower cost vs raw append-only history.
+                    </p>
+                    <div class="project-links">
+                        <a href="https://github.com/Shivang244/ctxos" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Code</a>
+                        <a href="https://github.com/Shivang244/ctxos/blob/main/benchmarks/results/REPORT.md" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-chart-line"></i> Benchmarks</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 2: VoiceOps CI -->
+            <div class="project-row reverse">
+                <div class="project-image">
+                    <img src="static/voiceops-ci.png" alt="VoiceOps CI Evaluation Dashboard Screenshot">
+                </div>
+                <div class="project-info">
+                    <h3 class="project-title">VoiceOps CI</h3>
+                    <div class="project-tech">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">FastAPI</span>
+                        <span class="tech-badge">Next.js 15</span>
+                        <span class="tech-badge">TypeScript</span>
+                        <span class="tech-badge">ElevenLabs API</span>
+                        <span class="tech-badge">SQLite</span>
+                    </div>
+                    <p class="project-description">
+                        Automated test runner, regression gate, and visual evaluation dashboard for AI voice agents built for ElevenLabs workflows.
+                        Runs 12 realistic scenarios covering grounded answers, tool-call accuracy, PII/prompt-injection guardrails, Hindi/English drift,
+                        barge-in recovery, latency SLAs, and flakiness detection—with baseline-vs-candidate diffing and transparent rubric scoring.
+                    </p>
+                    <div class="project-links">
+                        <a href="https://github.com/Shivang244/voiceops-ci" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> Code</a>
+                        <a href="https://github.com/Shivang244/voiceops-ci/blob/main/docs/evidence/RESULTS.md" class="project-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-clipboard-check"></i> Results</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Project 3 -->
             <div class="project-row">
                 <div class="project-image">
                     <img src="static/tourpage1.jpeg" alt="Le Tour Screenshot">
@@ -301,7 +354,7 @@
                     </div>
                 </div>
             </div>
-            <!-- Project 2 -->
+            <!-- Project 4 -->
             <div class="project-row reverse">
                 <div class="project-image">
                     <img src="static/bot_1.jpeg" alt="AskIPL Bot Screenshot">
@@ -323,7 +376,7 @@
                     </div>
                 </div>
             </div>
-            <!-- Project 3 -->
+            <!-- Project 5 -->
             <div class="project-row">
                 <div class="project-image">
                     <img src="static/dev-connector.webp" alt="DevConnector Screenshot">
