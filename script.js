@@ -137,16 +137,162 @@ window.addEventListener('scroll', () => {
     }
 });
 
-// Parallax Effect for Shapes
-document.addEventListener('mousemove', (e) => {
-    const shapes = document.querySelectorAll('.shape');
-    const x = e.clientX / window.innerWidth;
-    const y = e.clientY / window.innerHeight;
-    
-    shapes.forEach((shape, index) => {
-        const speed = (index + 1) * 20;
-        const xPos = (x - 0.5) * speed;
-        const yPos = (y - 0.5) * speed;
-        shape.style.transform = `translate(${xPos}px, ${yPos}px)`;
+// Interactive Particle-Mesh / Constellation Canvas Background
+(function initInteractiveBackground() {
+    const canvas = document.getElementById('bgCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let ripples = [];
+    const mouse = { x: -9999, y: -9999, active: false };
+    const LINK_DIST = 145;
+    const MOUSE_DIST = 185;
+
+    function buildNodes() {
+        const count = Math.min(95, Math.max(36, Math.floor((width * height) / 16500)));
+        nodes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: 1.4 + Math.random() * 1.4,
+        }));
+    }
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildNodes();
+    }
+
+    function palette() {
+        const isLight = body.classList.contains('light-mode');
+        return isLight
+            ? { dot: '79, 70, 229', line: '99, 102, 241', active: '217, 70, 239', alphaScale: 0.55 }
+            : { dot: '148, 163, 255', line: '99, 102, 241', active: '129, 140, 248', alphaScale: 0.9 };
+    }
+
+    function step() {
+        ctx.clearRect(0, 0, width, height);
+        const pal = palette();
+
+        // Update & draw subtle click ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 5.5;
+            rp.alpha -= 0.018;
+            if (rp.alpha <= 0) {
+                ripples.splice(i, 1);
+                continue;
+            }
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${pal.active}, ${rp.alpha * 0.45 * pal.alphaScale})`;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+        }
+
+        // Move nodes gently
+        if (!prefersReducedMotion) {
+            for (const n of nodes) {
+                n.x += n.vx;
+                n.y += n.vy;
+                if (n.x < 0 || n.x > width) n.vx *= -1;
+                if (n.y < 0 || n.y > height) n.vy *= -1;
+
+                // Soft magnetic attraction near cursor
+                if (mouse.active) {
+                    const dx = mouse.x - n.x;
+                    const dy = mouse.y - n.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 24 && d < MOUSE_DIST) {
+                        const pull = (1 - d / MOUSE_DIST) * 0.012;
+                        n.x += dx * pull;
+                        n.y += dy * pull;
+                    }
+                }
+            }
+        }
+
+        // Draw node-to-node hairline connections
+        for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (d < LINK_DIST) {
+                    const alpha = (1 - d / LINK_DIST) * 0.22 * pal.alphaScale;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = `rgba(${pal.line}, ${alpha})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+
+            // Highlight connection to cursor
+            let boost = 0;
+            if (mouse.active) {
+                const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+                if (dm < MOUSE_DIST) {
+                    boost = 1 - dm / MOUSE_DIST;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = `rgba(${pal.active}, ${boost * 0.42 * pal.alphaScale})`;
+                    ctx.lineWidth = 1.0;
+                    ctx.stroke();
+                }
+            }
+
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r + boost * 1.4, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${boost > 0.15 ? pal.active : pal.dot}, ${(0.28 + boost * 0.55) * pal.alphaScale})`;
+            ctx.fill();
+        }
+
+        if (!prefersReducedMotion) {
+            requestAnimationFrame(step);
+        }
+    }
+
+    window.addEventListener('resize', () => {
+        resize();
+        if (prefersReducedMotion) step();
     });
-});
+    window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => {
+        mouse.active = false;
+    });
+    window.addEventListener('click', (e) => {
+        if (prefersReducedMotion) return;
+        ripples.push({ x: e.clientX, y: e.clientY, r: 8, alpha: 0.7 });
+        for (const n of nodes) {
+            const dx = n.x - e.clientX;
+            const dy = n.y - e.clientY;
+            const d = Math.hypot(dx, dy);
+            if (d > 1 && d < 170) {
+                const push = ((170 - d) / 170) * 16;
+                n.x += (dx / d) * push;
+                n.y += (dy / d) * push;
+            }
+        }
+    });
+
+    resize();
+    step();
+})();

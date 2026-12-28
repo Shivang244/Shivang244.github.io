@@ -8,13 +8,9 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Animated Background -->
-    <div class="animated-bg">
-        <div class="floating-shapes"> 
-            <div class="shape"></div>
-            <div class="shape"></div>
-            <div class="shape"></div>
-        </div>
+    <!-- Interactive Canvas Background -->
+    <div class="animated-bg" aria-hidden="true">
+        <canvas id="bgCanvas"></canvas>
     </div>
 
     <!-- Navigation -->
@@ -135,18 +131,18 @@
                     <div class="experience-header">
                         <div>
                             <div class="experience-title">Software Developer II</div>
-                            <div class="experience-company">Morgan Stanley</div>
+                            <div class="experience-company">Morgan Stanley · Bengaluru, KA</div>
                         </div>
-                        <div class="experience-date">July 2023 - Present</div>
+                        <div class="experience-date">July 2023 – Present</div>
                     </div>
                     <div class="experience-description">
                         <ul>
-                            <li>Built a Spring Boot REST service for capturing live client data and automating multi-layered PII analysis, adopted by 20+ teams.</li>
-                            <li>Developed an Angular dashboard to visualize demo scenarios, streamlining client-facing workflows and usability.</li>
-                            <li>Implemented contextual agentic RAG pipeline reducing data fetch operations by 95%</li>
-                            <li>Implemented a reporting service using Spring Boot, REST to generate customized scheduled reports, powering 10+ client-facing webapps processing 1,000+ reports daily.</li>
-                            <li>Processed 27M+ user events to build Next Action Recommendation model, improving efficiency by 33%</li>
-                            <li>Migrated UI applications from Angular 8 to Angular 19, ensuring maintainability</li>
+                            <li>Designed and implemented a dual-path batch processing architecture with server-side caching to deliver 70K–1M row datasets to the UI, eliminating OOM failures and unblocking high-volume client onboarding.</li>
+                            <li>Resolved a silent Redis Cluster caching failure that caused dropped updates under high traffic by adding client-state monitoring and redesigning lock handling for hot keys, eliminating recurring failures in production.</li>
+                            <li>Designed a contextual agentic RAG pipeline using Flask and LangChain to optimize data retrieval from 300+ client investor letters daily, reducing redundant and manual fetch operations by 95%.</li>
+                            <li>Developed a platform to capture live production data using Spring Boot, Playwright, Angular, and MongoDB, reducing manual data mocking time for demos and testing from 2 weeks to minutes across 20+ teams.</li>
+                            <li>Built an instruction-driven AI agent using LangChain to automate PII detection and masking across production datasets through custom tool-calling and ruleset generation, eliminating manual data sanitization efforts.</li>
+                            <li>Reduced manual efforts and streamlined Ivy to Gradle migration by creating Java recipes using OpenRewrite.</li>
                         </ul>
                     </div>
                 </div>
@@ -155,15 +151,15 @@
                 <div class="experience-card">
                     <div class="experience-header">
                         <div>
-                            <div class="experience-title">Technology Analyst Intern</div>
-                            <div class="experience-company">Morgan Stanley</div>
+                            <div class="experience-title">Software Developer Intern – Spring</div>
+                            <div class="experience-company">Morgan Stanley · Bengaluru, KA</div>
                         </div>
-                        <div class="experience-date">Jan 2023 - Jun 2023</div>
+                        <div class="experience-date">Jan 2023 – Jun 2023</div>
                     </div>
                     <div class="experience-description">
                         <ul>
-                            <li>Developed email routing bot using Rasa and BERT, to perform intent-entity recognition from 100+ emails every week, reducing resolution time by 70%.</li>
-                            <li>Extended solution into RAG chatbot using LangChain and GPT-3.5</li>
+                            <li>Developed an NLP-driven email routing service using Rasa, BERT, and Flask, automating intent and entity extraction from 100+ weekly emails and reducing resolution time by 70%.</li>
+                            <li>Extended this into an AI-powered chatbot using LangChain and GPT-3.5 to trigger automated action items.</li>
                         </ul>
                     </div>
                 </div>
@@ -172,15 +168,15 @@
                 <div class="experience-card">
                     <div class="experience-header">
                         <div>
-                            <div class="experience-title">Summer Technology Analyst Intern</div>
-                            <div class="experience-company">Morgan Stanley</div>
+                            <div class="experience-title">Software Developer Intern – Summer</div>
+                            <div class="experience-company">Morgan Stanley · Bengaluru, KA</div>
                         </div>
-                        <div class="experience-date">May 2022 - Jul 2022</div>
+                        <div class="experience-date">May 2022 – Jul 2022</div>
                     </div>
                     <div class="experience-description">
                         <ul>
-                            <li>Streamlined client data distribution from numerous vendors to numerous business units in the firm using Kafka, Springboot.</li>
-                            <li>Revamped legacy monolithic design to microservice architecture improving performance by 30%.</li>
+                            <li>Built a high-throughput Spring Boot and Kafka-based data pipeline to stream vendor data across 30+ teams.</li>
+                            <li>Refactored a monolithic system to microservice architecture, improving scalability and performance by 42%.</li>
                         </ul>
                     </div>
                 </div>
@@ -189,15 +185,14 @@
                 <div class="experience-card">
                     <div class="experience-header">
                         <div>
-                            <div class="experience-title">SDE Intern</div>
-                            <div class="experience-company">Gravitas.ai</div>
+                            <div class="experience-title">Software Development Engineer Intern</div>
+                            <div class="experience-company">Gravitas.ai · Remote</div>
                         </div>
-                        <div class="experience-date">Feb 2021 - May 2021</div>
+                        <div class="experience-date">Feb 2021 – May 2021</div>
                     </div>
                     <div class="experience-description">
                         <ul>
-                            <li>Developed chatbot using Python and GPT-2, deployed on AWS Elastic Beanstalk</li>
-                            <li>Spearheaded GPT-3 implementation with multi-turn context-awareness</li>
+                            <li>Developed a chatbot using Python and GPT-2, deployed using AWS Lambda, Elastic Beanstalk (ELB), and S3.</li>
                         </ul>
                     </div>
                 </div>
